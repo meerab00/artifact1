@@ -86,6 +86,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:4px}
 <button id="t-sn" onclick="show('sn')">Symmetric Sₙ</button>
 <button id="t-dn" onclick="show('dn')">Dihedral Dₙ</button>
 <button id="t-gq" onclick="show('gq')">Guided Questions</button>
+<button id="t-rw" onclick="show('rw')">Real-world applications</button>
 </nav>
 
 <section id="p-ab">
@@ -164,6 +165,35 @@ code{background:var(--soft);padding:1px 6px;border-radius:4px}
 </div>
 </section>
 
+
+<section id="p-rw" hidden>
+<div class="card"><h2 style="margin-top:0">Group Theory in Real Life</h2><p class="sub">Explore three practical situations and see which group-theory idea models each one.</p></div>
+<div class="card">
+<h2 style="margin-top:0">1. A 12-hour clock — Cyclic group ℤ₁₂</h2>
+<p>After 12 hours, the clock returns to the same position. This wrap-around is addition modulo 12.</p>
+<div class="row"><label for="rwStart">Starting hour</label><input id="rwStart" type="number" min="1" max="12" value="7"><label for="rwMove">Hours forward</label><input id="rwMove" type="number" min="0" max="120" value="9"><button class="btn" onclick="runClockExample()">Show result</button></div>
+<div id="rwClockOut" aria-live="polite"></div><div id="rwClockFace" class="loop" aria-label="Clock positions"></div>
+<p class="note">Mathematical connection: clock positions form ℤ₁₂ under addition modulo 12. Every movement has an inverse.</p>
+</div>
+<div class="card">
+<h2 style="margin-top:0">2. Rearranging seats — Permutation group Sₙ</h2>
+<p>Imagine students changing seats. Every student must move to exactly one seat, and every seat must be occupied. Enter the new seat for student 1, student 2, and so on.</p>
+<div class="row"><label for="rwSeats">New seat positions</label><input id="rwSeats" value="2 3 1 5 4" aria-label="One-line permutation for seat positions"><button class="btn" onclick="runSeatExample()">Analyse rearrangement</button></div>
+<div id="rwSeatOut" aria-live="polite"></div>
+<p class="note">Mathematical connection: valid seat rearrangements are bijections. They can be composed, and each has an inverse that restores the original seating.</p>
+</div>
+<div class="card">
+<h2 style="margin-top:0">3. Rotating a square tile or logo — Dihedral group D₄</h2>
+<p>A square tile, logo, or floor pattern can be rotated or reflected without changing its square shape. These 8 symmetries form D₄.</p>
+<div class="row"><button class="chip" onclick="runSquareSymmetry('rotate')">Rotate 90°</button><button class="chip" onclick="runSquareSymmetry('reflect')">Reflect</button><button class="chip" onclick="runSquareSymmetry('reset')">Reset</button></div>
+<div class="viz" style="display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:18px;align-items:center">
+<div id="rwSquare" style="width:150px;height:150px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px;border:3px solid var(--acc);border-radius:12px;background:var(--card);transform:rotate(0deg);transition:transform .35s ease"><div style="background:#0b7a75;border-radius:7px"></div><div style="background:#e5a34b;border-radius:7px"></div><div style="background:#7188d8;border-radius:7px"></div><div style="background:#b66a9b;border-radius:7px"></div></div>
+<div><p><b>Current symmetry:</b> <code id="rwSquareElement">e</code></p><p><b>Order:</b> <span id="rwSquareOrder">1</span></p><p id="rwSquareExplain" class="note">Identity: the tile is unchanged.</p><p class="note">There are 4 rotations and 4 reflections. Combining two symmetries gives another symmetry of the square.</p></div>
+</div>
+</div>
+<div class="card"><h2 style="margin-top:0">What these examples teach</h2><ul><li><b>ℤ₁₂:</b> repeating cycles and modular arithmetic.</li><li><b>Sₙ:</b> rearrangements, composition and inverses.</li><li><b>D₄:</b> rotations, reflections, identity and symmetry.</li></ul><p class="note">These are mathematical models of the situations—not claims that group theory alone solves every engineering or safety problem.</p></div>
+</section>
+
 <section id="p-gq" hidden>
 <div class="card">
 <h2 style="margin-top:0">Guided Questions</h2>
@@ -216,7 +246,7 @@ const Z=n=>`ℤ<sub>${n}</sub>`;
 const prod=l=>l.length?l.map(Z).join(' × '):'trivial group';
 const sup=(b,k)=>k==0?'e':k==1?b:`${b}<sup>${k}</sup>`;
 
-const tabs=['ab','cy','sn','dn','gq'];
+const tabs=['ab','cy','sn','dn','gq','rw'];
 function show(t){tabs.forEach(x=>{$('#p-'+x).hidden=x!=t;$('#t-'+x).setAttribute('aria-selected',x==t)});}
 function go(t,id,v,fn){show(t);$('#'+id).value=v;fn();}
 
@@ -335,12 +365,14 @@ function runSn(){
   $('#snOut').innerHTML=`<p>S<sub>${n}</sub> has ${P.length} elements.</p>`+report(G,{extra,filter:i=>f=='all'||(f=='even')==(sgn(P[i])==1)});
 }
 function runPerm(){
-  const v=$('#pc').value.split(/[\s,]+/).filter(Boolean).map(Number),m=v.length;
+  const v=$('#pc').value.split(/[ ,]+/).filter(Boolean).map(Number),m=v.length;
   const ok=m>0&&v.every(x=>Number.isInteger(x)&&x>=1&&x<=m)&&new Set(v).size==m;
-  if(!ok){$('#pcOut').innerHTML='<p class="err">Enter each of 1…m exactly once, separated by spaces.</p>';return}
+  if(!ok){$('#pcOut').innerHTML='<p class="err">Enter each number from 1 to m exactly once, separated by spaces or commas.</p>';return}
   const p=v.map(x=>x-1),cs=cyc(p),inv=[];p.forEach((x,i)=>inv[x]=i+1);
-  const o=cs.reduce((a,c)=>lcm(a,c.length),1),s=sgn(p);
-  $('#pcOut').innerHTML=`<p>Cycles: <b>${cycStr(cs)}</b> · cycle lengths ${cs.map(c=>c.length).join(', ')}</p><p>Order = lcm(${cs.map(c=>c.length).join(', ')}) = <b>${o}</b> · Sign = <b>${s==1?'+1 (even)':'−1 (odd)'}</b> · Inverse (one-line) = ${inv.join(' ')}</p>`;
+  const o=cs.reduce((a,c)=>lcm(a,c.length),1),s=sgn(p),work=v.slice(),steps=[];
+  for(let i=0;i<m;i++){if(work[i]===i+1)continue;const j=work.indexOf(i+1,i+1);if(j<0)continue;const before=work.slice();[work[i],work[j]]=[work[j],work[i]];steps.push({a:i+1,b:j+1,before,after:work.slice()});}
+  const stepHtml=steps.length?steps.map((x,k)=>'<div class="px-swap-step"><div class="px-swap-step-head"><span>SWAP '+(k+1)+'</span><strong>('+x.a+' '+x.b+')</strong></div><p>'+x.before.join(' ')+' → '+x.after.join(' ')+'</p><small>Swap the images in positions '+x.a+' and '+x.b+'.</small></div>').join(''):'<p class="note">The identity permutation needs no swaps.</p>';
+  $('#pcOut').innerHTML='<p>Cycles: <b>'+cycStr(cs)+'</b> · cycle lengths '+cs.map(c=>c.length).join(', ')+'</p><p>Order = lcm('+cs.map(c=>c.length).join(', ')+') = <b>'+o+'</b> · Sign = <b>'+(s==1?'+1 (even)':'−1 (odd)')+'</b> · Inverse (one-line) = '+inv.join(' ')+'</p><div class="px-swap-section"><h3>See the transpositions</h3><p class="note">Swap two positions at each step until the identity 1 2 … m is reached. The number of swaps has the same parity as the permutation.</p><div class="px-swap-steps">'+stepHtml+'</div><p><b>Swaps required:</b> '+steps.length+' · <b>Final arrangement:</b> '+work.join(' ')+' · <b>Parity check:</b> '+(steps.length%2===0?'even':'odd')+'.</p></div>';
 }
 
 /* ---------- dihedral ---------- */
@@ -467,7 +499,7 @@ function faceSymmetry(which){
 }
 
 loadThreeAndBuild();
-show('ab');phiTable();$('#guidedPhi').innerHTML=$('#phiTab').innerHTML;runAb();runProd();runCy();drawCyclicVisual();runSn();runPerm();drawPermutationVisual();runDn();drawPolygonVisual();cubeUpdate();showAbVisual('v4');
+show('ab');phiTable();$('#guidedPhi').innerHTML=$('#phiTab').innerHTML;runAb();runProd();runCy();drawCyclicVisual();runSn();runPerm();drawPermutationVisual();runDn();drawPolygonVisual();cubeUpdate();showAbVisual('v4');runClockExample();runSeatExample();runSquareSymmetry('reset');
 </script>
 </body>
 </html>
