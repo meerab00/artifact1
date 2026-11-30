@@ -14,7 +14,7 @@ main{max-width:980px;margin:0 auto;padding:32px 18px 60px}
 h1{font:700 clamp(2rem,6vw,3.2rem)/1.05 Newsreader,Georgia,serif;margin:0 0 8px}
 h2{font:600 1.3rem Newsreader,Georgia,serif;margin:22px 0 8px}
 .sub{color:var(--mute);max-width:60ch;margin:0 0 22px}
-nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:18px}
+nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:18px}.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.dash-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:left;color:var(--ink);cursor:pointer;min-height:135px}.dash-card:hover{border-color:var(--acc)}.dash-card .dash-icon{font-size:1.6rem;color:var(--acc)}.dash-card h3{margin:8px 0 4px}.dash-card p{margin:0;color:var(--mute);font-size:.9rem}.dash-stat{flex:1;min-width:135px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}.dash-stat b{display:block;font:700 1.7rem Newsreader,serif}.dash-stat span{font-size:.85rem;color:var(--mute)}.dash-tools{display:flex;gap:10px;flex-wrap:wrap}.dash-tools input{flex:1;min-width:220px}.dash-challenge{border-left:4px solid var(--acc)}@media(max-width:560px){.dash-grid{grid-template-columns:1fr}}
 nav button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 14px;font:600 1rem Figtree,sans-serif;color:var(--mute);cursor:pointer}
 nav button[aria-selected=true]{color:var(--acc);border-color:var(--acc)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -81,6 +81,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:4px}
 <p class="sub">Algebra II, Artifact 1: build finite abelian, cyclic, symmetric and dihedral groups, then look at orders, inverses, generators and parity.</p>
 
 <nav role="tablist" id="nav">
+<button id="t-home" onclick="show('home')">Dashboard</button>
 <button id="t-ab" onclick="show('ab')">Abelian groups</button>
 <button id="t-cy" onclick="show('cy')">Cyclic ℤₙ</button>
 <button id="t-sn" onclick="show('sn')">Symmetric Sₙ</button>
@@ -89,6 +90,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:4px}
 <button id="t-rw" onclick="show('rw')">Real-world applications</button>
 </nav>
 
+<section id="p-home" hidden><div class="card"><p class="note">ABSTRACT ALGEBRA · ARTIFACT 1</p><h1>Your Group Theory Dashboard</h1><p class="sub">Explore groups, experiment with permutations, understand symmetry and connect mathematics with real-life situations.</p><div class="row"><button class="btn" onclick="show('ab')">Start exploring →</button><button class="chip" onclick="show('rw')">Real-world examples</button></div></div><div class="stats"><div class="dash-stat"><b>05</b><span>Core learning areas</span></div><div class="dash-stat"><b>03</b><span>Major group families</span></div><div class="dash-stat"><b>∞</b><span>Examples to explore</span></div></div><div class="card"><h2>Find a topic</h2><div class="dash-tools"><input id="dashSearch" type="search" placeholder="Search groups, permutations, symmetry…" oninput="filterDashboard()"><button class="chip" onclick="clearDashboardSearch()">Show all</button></div><p id="dashCount" class="note">Showing all 5 learning areas</p></div><div id="dashCards" class="dash-grid"><button class="dash-card" data-keywords="abelian groups classification order" onclick="show('ab')"><span class="dash-icon">◇</span><h3>Finite Abelian Groups</h3><p>Classify groups and explore direct products.</p></button><button class="dash-card" data-keywords="cyclic zn generator euler phi" onclick="show('cy')"><span class="dash-icon">⟳</span><h3>Cyclic Groups</h3><p>Explore generators, element orders and Euler phi.</p></button><button class="dash-card" data-keywords="permutation symmetric sn cycles parity" onclick="show('sn')"><span class="dash-icon">↔</span><h3>Permutation Groups</h3><p>Explore cycles, inverses, order and parity.</p></button><button class="dash-card" data-keywords="dihedral dn rotation reflection polygon" onclick="show('dn')"><span class="dash-icon">⬡</span><h3>Dihedral Groups</h3><p>Visualize rotations and reflections.</p></button><button class="dash-card" data-keywords="real world applications clock seating symmetry" onclick="show('rw')"><span class="dash-icon">◎</span><h3>Real-world Applications</h3><p>Connect group theory to clocks and symmetry.</p></button></div><div class="card dash-challenge"><p class="note">QUICK MATHEMATICS CHALLENGE</p><h2>A clock shows 8 o’clock. What time after 7 hours?</h2><div class="row"><button class="chip" onclick="checkDashAnswer(2)">2 o’clock</button><button class="chip" onclick="checkDashAnswer(3)">3 o’clock</button><button class="chip" onclick="checkDashAnswer(4)">4 o’clock</button></div><p id="dashAnswer" class="note" aria-live="polite">Choose an answer.</p></div><div class="card"><h2>Guided Questions</h2><button class="btn" onclick="show('gq')">Open guided questions →</button></div></section>
 <section id="p-ab">
 <div class="card">
 <h2 style="margin-top:0">Classify all abelian groups of order n</h2>
@@ -246,7 +248,8 @@ const Z=n=>`ℤ<sub>${n}</sub>`;
 const prod=l=>l.length?l.map(Z).join(' × '):'trivial group';
 const sup=(b,k)=>k==0?'e':k==1?b:`${b}<sup>${k}</sup>`;
 
-const tabs=['ab','cy','sn','dn','gq','rw'];
+const tabs=['home','ab','cy','sn','dn','gq','rw'];
+function filterDashboard(){const q=($('#dashSearch').value||'').trim().toLowerCase(),cards=[...document.querySelectorAll('#dashCards .dash-card')];let n=0;cards.forEach(c=>{const ok=!q||(c.dataset.keywords+' '+c.textContent).toLowerCase().includes(q);c.hidden=!ok;if(ok)n++});$('#dashCount').textContent='Showing '+n+' of '+cards.length+' learning areas'}function clearDashboardSearch(){$('#dashSearch').value='';filterDashboard()}function checkDashAnswer(x){$('#dashAnswer').textContent=x===3?'Correct! 8 + 7 = 15 ≡ 3 (mod 12), so the answer is 3 o’clock.':'Not quite. 8 + 7 = 15; reduce modulo 12 and try again.'}
 function show(t){tabs.forEach(x=>{$('#p-'+x).hidden=x!=t;$('#t-'+x).setAttribute('aria-selected',x==t)});}
 function go(t,id,v,fn){show(t);$('#'+id).value=v;fn();}
 
@@ -531,7 +534,7 @@ function faceSymmetry(which){
 }
 
 loadThreeAndBuild();
-show('ab');phiTable();$('#guidedPhi').innerHTML=$('#phiTab').innerHTML;runAb();runProd();runCy();drawCyclicVisual();runSn();runPerm();drawPermutationVisual();runDn();drawPolygonVisual();cubeUpdate();showAbVisual('v4');runClockExample();runSeatExample();runSquareSymmetry('reset');
+show('home');phiTable();$('#guidedPhi').innerHTML=$('#phiTab').innerHTML;runAb();runProd();runCy();drawCyclicVisual();runSn();runPerm();drawPermutationVisual();runDn();drawPolygonVisual();cubeUpdate();showAbVisual('v4');runClockExample();runSeatExample();runSquareSymmetry('reset');
 </script>
 </body>
 </html>
