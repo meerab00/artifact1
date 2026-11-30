@@ -375,6 +375,38 @@ function runPerm(){
   $('#pcOut').innerHTML='<p>Cycles: <b>'+cycStr(cs)+'</b> · cycle lengths '+cs.map(c=>c.length).join(', ')+'</p><p>Order = lcm('+cs.map(c=>c.length).join(', ')+') = <b>'+o+'</b> · Sign = <b>'+(s==1?'+1 (even)':'−1 (odd)')+'</b> · Inverse (one-line) = '+inv.join(' ')+'</p><div class="px-swap-section"><h3>See the transpositions</h3><p class="note">Swap two positions at each step until the identity 1 2 … m is reached. The number of swaps has the same parity as the permutation.</p><div class="px-swap-steps">'+stepHtml+'</div><p><b>Swaps required:</b> '+steps.length+' · <b>Final arrangement:</b> '+work.join(' ')+' · <b>Parity check:</b> '+(steps.length%2===0?'even':'odd')+'.</p></div>';
 }
 
+
+/* ---------- Real-world applications ---------- */
+function runClockExample(){
+ const start=Number($('#rwStart').value),move=Number($('#rwMove').value);
+ if(!Number.isInteger(start)||start<1||start>12||!Number.isInteger(move)||move<0||move>120){$('#rwClockOut').innerHTML='<p class="err">Enter a starting hour from 1 to 12 and a forward movement from 0 to 120 hours.</p>';return}
+ const residue=(start%12+move)%12,result=residue||12;
+ $('#rwClockOut').innerHTML='<div class="result good"><b>Result: '+result+' o’clock</b><p>'+(start%12)+' + '+move+' ≡ '+residue+' (mod 12). The clock wraps around after 12.</p><p>This is addition in ℤ₁₂.</p></div>';
+ $('#rwClockFace').innerHTML=Array.from({length:12},(_,i)=>{const h=i+1;return '<span class="node '+(h===result?'active':'')+'">'+h+'</span>'}).join('');
+}
+function parsePermutationInput(selector){
+ const values=$(selector).value.trim().split(/[ ,]+/).filter(Boolean).map(Number),n=values.length;
+ if(!n||values.some(x=>!Number.isInteger(x)||x<1||x>n)||new Set(values).size!==n)throw Error('Enter a permutation of 1, 2, …, n: each number must appear exactly once.');
+ return values.map(x=>x-1);
+}
+function runSeatExample(){
+ try{
+  const p=parsePermutationInput('#rwSeats'),cycles=cyc(p),inverse=[];
+  p.forEach((x,i)=>inverse[x]=i+1);
+  const order=cycles.reduce((a,c)=>lcm(a,c.length),1),even=sgn(p)===1;
+  $('#rwSeatOut').innerHTML='<div class="result good"><b>Valid seat rearrangement</b><p>Mapping: '+p.map((x,i)=>(i+1)+' → '+(x+1)).join(' · ')+'</p><p>Cycle notation: <b>'+cycStr(cycles)+'</b></p><p>Order: <b>'+order+'</b> · Parity: <b>'+(even?'even':'odd')+'</b></p><p>Inverse (undo arrangement): <b>'+inverse.join(' ')+'</b></p><p>The order tells how many times this same rearrangement must be repeated to return every student to the original seat.</p></div>';
+ }catch(e){$('#rwSeatOut').innerHTML='<p class="err">'+e.message+'</p>'}
+}
+let rwSquareK=0,rwSquareF=0;
+function runSquareSymmetry(action){
+ if(action==='reset'){rwSquareK=0;rwSquareF=0}else if(action==='rotate')rwSquareK=(rwSquareK+1)%4;else if(action==='reflect')rwSquareF=1-rwSquareF;
+ const element=rwSquareF?['s','rs','r²s','r³s'][rwSquareK]:['e','r','r²','r³'][rwSquareK];
+ const order=rwSquareF?2:(rwSquareK===0?1:4/gcd(4,rwSquareK));
+ $('#rwSquare').style.transform='rotate('+(rwSquareK*90)+'deg) scaleX('+(rwSquareF?-1:1)+')';
+ $('#rwSquareElement').textContent=element;$('#rwSquareOrder').textContent=order;
+ $('#rwSquareExplain').textContent=rwSquareF?'Reflection-type symmetry: applying the same reflection twice returns the tile to its original position.':'Rotation by '+(rwSquareK*90)+'°. Its order is the smallest positive number of repetitions that returns the tile to its starting position.';
+}
+
 /* ---------- dihedral ---------- */
 function runDn(){
   const n=+$('#dnN').value;
