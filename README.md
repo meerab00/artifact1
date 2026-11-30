@@ -1,29 +1,27 @@
-# Algebra Studio — Abstract Algebra Artifact 1
+# Group Explorer — Abstract Algebra Artifact 1
 
-A responsive, browser-based learning workspace for the core topics in Abstract Algebra Artifact 1.
+A responsive, browser-based interactive learning artifact for undergraduate Abstract Algebra. The main experience is the original single-page Group Explorer in index.html.
 
 ## Live website
 https://meerab00.github.io/artifact1/
 
-## Sections
-1. **Abelian Group Classification** — explore finite abelian group decompositions, including order 72.
-2. **Group Builder** — construct cyclic groups and direct products; inspect elements, inverses, element orders and Cayley tables.
-3. **Calculator** — standard arithmetic calculator.
-4. **Permutation Lab** — cycle notation, composition, inverse, order and parity.
-5. **Dihedral Group Lab** — rotations, reflections, group order and element orders.
-6. **Exercises** — guided questions with answers and explanations.
-7. **Notes & Formulas** — concise revision notes.
-8. **Code Lab** — short algorithms behind the calculations.
-9. **Real-World Applications** — clock arithmetic, symmetry and rearrangements.
+## Main sections
+1. **Finite Abelian Groups** — classify finite abelian groups by order and compare examples such as ℤ₂ × ℤ₂ and ℤ₄.
+2. **Cyclic Groups** — explore ℤₙ, generators, element orders and Euler's phi function.
+3. **Permutation Groups** — inspect Sₙ, cycle notation, order, inverse and parity; follow a transposition walkthrough.
+4. **Dihedral Groups** — explore rotations, reflections, Dₙ, element orders, polygon symmetries and the D₄ square-face model.
+5. **Guided Questions** — worked solutions to key Artifact 1 questions.
+6. **Real-World Applications** — interactive models of clock arithmetic (ℤ₁₂), seating rearrangements (Sₙ), and square-tile symmetry (D₄).
 
 ## How to use
-Open the live website and select a section from the navigation. Each section opens its own dashboard. The tools run in the browser; no account, database or server is required.
+Open the live website and select a section from the top navigation. Enter values in the interactive tools and use the explanations to connect each result to the underlying group-theory concept. The optional 3D Rubik's Cube view loads Three.js from a CDN and therefore needs an internet connection.
 
 ## Technology
-- HTML5
-- CSS3 (responsive layout)
+- HTML5 and CSS3 (responsive layout)
 - Vanilla JavaScript
+- SVG and CSS transformations for mathematical visualizations
+- Three.js for the optional 3D Rubik's Cube view
 - GitHub Pages
 
 ## Scope
-This repository is limited to **Artifact 1** topics: finite abelian groups, group construction, permutations, dihedral groups and the associated calculator/exercises.
+This artifact focuses on finite abelian groups, cyclic groups, permutations, dihedral groups and their mathematical applications. It does not include a standalone calculator.
