@@ -73,6 +73,21 @@ code{background:var(--soft);padding:1px 6px;border-radius:4px}
 .rubik-view canvas{display:block;width:100%;height:100%}
 .rubik-controls{min-width:0}.rubik-controls .cube-actions{gap:6px}.rubik-controls .cube-actions button{flex:1;min-width:48px}
 @media(max-width:700px){.rubik-wrap{grid-template-columns:1fr}.rubik-view{height:320px}}
+
+/* Sidebar navigation: keep learning sections beside the dashboard/content */
+@media(min-width:760px){
+  body{min-height:100vh}
+  main{max-width:none;margin:0 0 0 224px;padding:30px clamp(20px,4vw,56px) 60px}
+  nav#nav{position:fixed;z-index:20;left:0;top:0;bottom:0;width:224px;margin:0;padding:26px 12px;display:flex;flex-direction:column;align-items:stretch;gap:6px;overflow-y:auto;overflow-x:hidden;border-bottom:0;border-right:1px solid var(--line);background:var(--card)}
+  nav#nav button{width:100%;text-align:left;margin:0;padding:12px 14px;border:0;border-left:3px solid transparent;border-radius:7px;white-space:normal}
+  nav#nav button[aria-selected=true]{border-left-color:var(--acc);background:var(--soft)}
+  nav#nav button:hover{background:var(--soft)}
+}
+@media(max-width:759px){
+  nav#nav{position:relative;display:flex;flex-direction:row;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap;border-bottom:2px solid var(--line);padding-bottom:4px}
+  nav#nav button{flex:0 0 auto}
+}
+
 </style>
 </head>
 <body>
